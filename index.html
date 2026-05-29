@@ -1,0 +1,675 @@
+```html
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walimatul Urus Aina & Danish</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        wedding: {
+                            gold: '#D4AF37',
+                            'gold-light': '#F3E5AB',
+                            pink: '#FFF0F5',
+                            rose: '#E6C5C5',
+                            dark: '#2C1B1B',
+                            burgundy: '#5C2D2D'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        cursive: ['Great Vibes', 'cursive']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        .bg-pattern {
+            background-image: radial-gradient(#E6C5C5 0.5px, transparent 0.5px), radial-gradient(#E6C5C5 0.5px, #FFF0F5 0.5px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            opacity: 0.3;
+        }
+        .floral-border {
+            border-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M10,10 C20,20 40,0 50,10 C60,20 80,0 90,10 C100,20 100,40 90,50 C80,60 100,80 90,90 C80,100 60,80 50,90 C40,100 20,80 10,90 C0,80 0,60 10,50 C20,40 0,20 10,10 Z" fill="none" stroke="%23D4AF37" stroke-width="2"/></svg>') 30 stretch;
+        }
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.03); opacity: 1; }
+        }
+        .pulse-element {
+            animation: pulse-slow 4s infinite ease-in-out;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF0F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E6C5C5;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+    </style>
+</head>
+<body class="bg-wedding-pink text-wedding-dark font-sans relative overflow-x-hidden">
+
+    <!-- Canvas for Floating Flower Petals -->
+    <canvas id="petal-canvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-50"></canvas>
+
+    <!-- Music Player Controls Floating -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 items-center">
+        <button id="music-btn" class="bg-white/80 backdrop-blur-md text-wedding-burgundy p-4 rounded-full shadow-lg border border-wedding-rose hover:bg-wedding-gold hover:text-white transition-all duration-300 focus:outline-none pulse-element">
+            <i id="music-icon" class="fas fa-music"></i>
+        </button>
+        <span class="text-[10px] bg-wedding-burgundy/90 text-white px-2 py-0.5 rounded shadow text-center hidden md:inline">Muzik Latar</span>
+    </div>
+    
+    <!-- Hidden Audio Element (Royalty Free Soft Instrumental Wedding Music) -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mp3">
+    </audio>
+
+    <!-- TOP MUSIC NOTIFICATION BANNER -->
+    <div id="welcome-overlay" class="fixed inset-0 bg-wedding-dark/95 z-[9999] flex flex-col items-center justify-center text-center p-6 transition-all duration-1000">
+        <div class="max-w-md bg-wedding-pink p-8 rounded-3xl border-2 border-wedding-gold shadow-2xl relative">
+            <div class="absolute -top-12 left-1/2 -translate-x-1/2 bg-wedding-pink border-2 border-wedding-gold rounded-full p-4 w-24 h-24 flex items-center justify-center text-3xl">
+                🌸
+            </div>
+            <p class="font-serif text-xs uppercase tracking-widest text-wedding-gold mt-8 mb-2">Walimatul Urus</p>
+            <h1 class="font-cursive text-5xl text-wedding-burgundy mb-4">Aina & Danish</h1>
+            <p class="text-sm text-wedding-dark/80 mb-6 italic">Dengan penuh kesyukuran, kami menjemput anda ke majlis perkahwinan kami.</p>
+            
+            <button onclick="startInvitation()" class="bg-wedding-burgundy hover:bg-wedding-gold text-white font-medium px-8 py-3 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 inline-flex items-center gap-2">
+                <i class="fas fa-envelope-open-text"></i> Buka Undangan
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN BODY CONTAINER -->
+    <div id="main-content" class="opacity-30 blur-sm transition-all duration-1000 max-w-lg mx-auto bg-white min-h-screen shadow-2xl relative border-x border-wedding-rose/50">
+        
+        <!-- HERO SECTION -->
+        <section class="relative min-h-[90vh] flex flex-col justify-between items-center text-center p-6 bg-gradient-to-b from-wedding-pink to-white overflow-hidden">
+            <!-- Decorative SVG Frame corners -->
+            <div class="absolute top-4 left-4 w-16 h-16 border-t-2 border-l-2 border-wedding-gold opacity-60"></div>
+            <div class="absolute top-4 right-4 w-16 h-16 border-t-2 border-r-2 border-wedding-gold opacity-60"></div>
+            <div class="absolute bottom-4 left-4 w-16 h-16 border-b-2 border-l-2 border-wedding-gold opacity-60"></div>
+            <div class="absolute bottom-4 right-4 w-16 h-16 border-b-2 border-r-2 border-wedding-gold opacity-60"></div>
+            
+            <div class="my-auto py-10 z-10">
+                <div class="text-wedding-gold text-2xl mb-4">🌸</div>
+                <p class="font-serif uppercase tracking-[0.25em] text-xs text-wedding-burgundy/80 mb-2">Walimatul Urus</p>
+                <p class="text-xs text-gray-500 max-w-[280px] mx-auto leading-relaxed mb-6">UNDANGAN MAJLIS PERKAHWINAN</p>
+                
+                <h1 class="font-cursive text-6xl text-wedding-burgundy my-4 leading-normal">Aina Sofea</h1>
+                <div class="font-serif text-wedding-gold text-xl italic my-2">&</div>
+                <h1 class="font-cursive text-6xl text-wedding-burgundy my-4 leading-normal">Muhammad Danish</h1>
+                
+                <div class="w-12 h-0.5 bg-wedding-gold mx-auto my-6"></div>
+                
+                <!-- Countdown -->
+                <div id="countdown-container" class="mt-8 px-4 py-3 bg-wedding-pink/60 backdrop-blur-sm rounded-2xl border border-wedding-rose/40 max-w-xs mx-auto">
+                    <p class="text-[10px] uppercase tracking-widest text-wedding-burgundy font-semibold mb-2">Menanti Hari Bahagia</p>
+                    <div class="grid grid-cols-4 gap-2 text-center">
+                        <div class="p-1">
+                            <span id="days" class="block font-serif text-xl font-bold text-wedding-burgundy">00</span>
+                            <span class="text-[9px] text-gray-500 uppercase">Hari</span>
+                        </div>
+                        <div class="p-1">
+                            <span id="hours" class="block font-serif text-xl font-bold text-wedding-burgundy">00</span>
+                            <span class="text-[9px] text-gray-500 uppercase">Jam</span>
+                        </div>
+                        <div class="p-1">
+                            <span id="minutes" class="block font-serif text-xl font-bold text-wedding-burgundy">00</span>
+                            <span class="text-[9px] text-gray-500 uppercase">Min</span>
+                        </div>
+                        <div class="p-1">
+                            <span id="seconds" class="block font-serif text-xl font-bold text-wedding-burgundy">00</span>
+                            <span class="text-[9px] text-gray-500 uppercase">Saat</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scroll Indicator -->
+            <div class="z-10 animate-bounce text-wedding-burgundy mt-auto pb-4">
+                <a href="#kandungan-kad" class="flex flex-col items-center gap-1 text-xs uppercase tracking-wider text-wedding-burgundy/75">
+                    <span>Sila Skrol Ke Bawah</span>
+                    <i class="fas fa-chevron-down"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- MAIN CARD DETAILS -->
+        <section id="kandungan-kad" class="relative px-6 py-12 bg-white text-center border-t border-wedding-pink">
+            <div class="max-w-md mx-auto">
+                <div class="text-wedding-gold text-xl mb-4"><i class="fas fa-heart"></i></div>
+                
+                <p class="font-serif italic text-wedding-burgundy text-lg mb-4">Dengan penuh kesyukuran, kami menjemput</p>
+                
+                <div class="border-y border-wedding-gold/30 py-4 my-6">
+                    <h2 class="font-serif text-lg font-semibold text-wedding-dark tracking-wider px-4">
+                        Dato’ / Datin / Tuan / Puan / Encik / Cik
+                    </h2>
+                </div>
+                
+                <p class="text-sm leading-relaxed text-gray-600 mb-8 px-4">
+                    ke majlis perkahwinan putera-puteri kami yang dikasihi untuk berkongsi kebahagiaan dan menyatukan dua jiwa yang serasi.
+                </p>
+
+                <!-- Bride & Groom Detailed Section -->
+                <div class="bg-wedding-pink/30 rounded-3xl p-6 border border-wedding-rose/30 mb-10 shadow-sm">
+                    <div class="mb-4">
+                        <p class="font-serif text-xs uppercase tracking-widest text-wedding-gold font-bold">Puteri Kami</p>
+                        <h3 class="font-cursive text-4xl text-wedding-burgundy mt-1">Aina Sofea binti Mohd Azman</h3>
+                    </div>
+                    <div class="text-wedding-gold font-serif text-lg italic my-2">dengan</div>
+                    <div>
+                        <p class="font-serif text-xs uppercase tracking-widest text-wedding-gold font-bold">Putera Kami</p>
+                        <h3 class="font-cursive text-4xl text-wedding-burgundy mt-1">Muhammad Danish bin Rahman</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DATE & TIME SECTION -->
+        <section class="relative px-6 py-12 bg-wedding-pink/40 text-center">
+            <div class="absolute inset-0 bg-pattern"></div>
+            <div class="relative z-10 max-w-md mx-auto">
+                <h3 class="font-serif text-2xl text-wedding-burgundy font-bold mb-8">Tarikh & Masa</h3>
+                
+                <!-- Date Box -->
+                <div class="bg-white rounded-2xl shadow-md p-6 border border-wedding-rose mb-6 max-w-xs mx-auto">
+                    <div class="text-wedding-gold text-4xl mb-2"><i class="far fa-calendar-alt"></i></div>
+                    <h4 class="font-serif text-lg font-bold text-wedding-burgundy">Sabtu</h4>
+                    <p class="font-serif text-3xl font-extrabold text-wedding-dark my-1">12 Dis</p>
+                    <p class="font-serif text-sm text-gray-500">Disember 2026</p>
+                </div>
+
+                <!-- Time Details -->
+                <div class="bg-white rounded-2xl shadow-md p-6 border border-wedding-rose mb-6 max-w-xs mx-auto">
+                    <div class="text-wedding-gold text-4xl mb-2"><i class="far fa-clock"></i></div>
+                    <p class="font-serif text-sm uppercase tracking-wider text-gray-500">Masa Majlis</p>
+                    <p class="font-bold text-wedding-burgundy text-lg mt-1">11:00 pagi – 4:00 petang</p>
+                </div>
+
+                <!-- Add to Calendar Button -->
+                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Walimatul+Urus+Aina+%26+Danish&dates=20261212T030000Z/20261212T080000Z&details=Majlis+Perkahwinan+Aina+Sofea+%26+Muhammad+Danish&location=Dewan+Seri+Melati%2C+Kajang%2C+Selangor" 
+                   target="_blank" 
+                   class="inline-flex items-center gap-2 bg-wedding-gold hover:bg-wedding-burgundy text-white text-xs font-semibold uppercase tracking-wider px-6 py-3 rounded-full shadow transition-all duration-300 transform hover:scale-105">
+                    <i class="far fa-calendar-check"></i> Simpan Tarikh (Google Calendar)
+                </a>
+            </div>
+        </section>
+
+        <!-- VENUE SECTION -->
+        <section class="relative px-6 py-12 bg-white text-center">
+            <div class="max-w-md mx-auto">
+                <div class="text-wedding-gold text-4xl mb-4"><i class="fas fa-map-marked-alt"></i></div>
+                <h3 class="font-serif text-2xl text-wedding-burgundy font-bold mb-4">Tempat Majlis</h3>
+                
+                <div class="px-4">
+                    <h4 class="font-serif text-xl font-bold text-wedding-dark mb-2">Dewan Seri Melati</h4>
+                    <p class="text-sm text-gray-600 leading-relaxed mb-8">
+                        No. 18, Jalan Mawar Indah,<br>
+                        43000 Kajang, Selangor
+                    </p>
+
+                    <!-- Navigation Buttons -->
+                    <div class="grid grid-cols-2 gap-4 max-w-xs mx-auto">
+                        <a href="https://maps.google.com/?q=Dewan+Seri+Melati+Kajang" target="_blank" class="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl shadow transition duration-300">
+                            <i class="fab fa-google"></i> Google Maps
+                        </a>
+                        <a href="https://waze.com/ul?q=Dewan+Seri+Melati+Kajang" target="_blank" class="flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold py-3 px-4 rounded-xl shadow transition duration-300">
+                            <i class="fab fa-waze"></i> Waze
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ITINERARY / TIMELINE SECTION -->
+        <section class="relative px-6 py-12 bg-wedding-pink/30 text-center">
+            <div class="max-w-md mx-auto">
+                <div class="text-wedding-gold text-4xl mb-4"><i class="fas fa-list-ul"></i></div>
+                <h3 class="font-serif text-2xl text-wedding-burgundy font-bold mb-8">Atur Cara Majlis</h3>
+
+                <!-- Timeline UI -->
+                <div class="relative border-l-2 border-wedding-gold/30 mx-auto max-w-xs text-left pl-6 py-2">
+                    <!-- Event 1 -->
+                    <div class="mb-8 relative">
+                        <span class="absolute -left-[31px] top-1 bg-wedding-burgundy text-white w-4 h-4 rounded-full border-4 border-white"></span>
+                        <p class="text-xs font-bold text-wedding-gold uppercase tracking-wider">11:00 Pagi</p>
+                        <h4 class="font-serif text-md font-bold text-wedding-dark">Ketibaan Tetamu</h4>
+                        <p class="text-xs text-gray-500 mt-1">Sajian makan beradab bermula untuk para hadirin.</p>
+                    </div>
+
+                    <!-- Event 2 -->
+                    <div class="mb-8 relative">
+                        <span class="absolute -left-[31px] top-1 bg-wedding-burgundy text-white w-4 h-4 rounded-full border-4 border-white"></span>
+                        <p class="text-xs font-bold text-wedding-gold uppercase tracking-wider">12:30 Tengah Hari</p>
+                        <h4 class="font-serif text-md font-bold text-wedding-dark">Ketibaan Pengantin</h4>
+                        <p class="text-xs text-gray-500 mt-1">Upacara berarak masuk pengantin berserta acara bersanding dan menepung tawar.</p>
+                    </div>
+
+                    <!-- Event 3 -->
+                    <div class="relative">
+                        <span class="absolute -left-[31px] top-1 bg-wedding-burgundy text-white w-4 h-4 rounded-full border-4 border-white"></span>
+                        <p class="text-xs font-bold text-wedding-gold uppercase tracking-wider">4:00 Petang</p>
+                        <h4 class="font-serif text-md font-bold text-wedding-dark">Majlis Tamat</h4>
+                        <p class="text-xs text-gray-500 mt-1">Sesi fotografi penutup dan ucapan penghargaan.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RSVP & REGISTRATION FORM -->
+        <section id="rsvp-section" class="relative px-6 py-12 bg-white text-center">
+            <div class="max-w-md mx-auto">
+                <div class="text-wedding-gold text-4xl mb-4"><i class="far fa-envelope"></i></div>
+                <h3 class="font-serif text-2xl text-wedding-burgundy font-bold mb-2">Kehadiran & RSVP</h3>
+                <p class="text-xs text-gray-500 mb-8">Sila sahkan kehadiran anda sebelum 1 Disember 2026</p>
+
+                <form id="rsvp-form" class="text-left bg-wedding-pink/30 p-6 rounded-3xl border border-wedding-rose/40 shadow-sm">
+                    <!-- Name Input -->
+                    <div class="mb-4">
+                        <label for="rsvp-name" class="block text-xs font-bold uppercase tracking-wider text-wedding-burgundy mb-2">Nama Penuh</label>
+                        <input type="text" id="rsvp-name" required placeholder="Sila masukkan nama anda" 
+                               class="w-full px-4 py-3 rounded-xl border border-wedding-rose/60 focus:ring-2 focus:ring-wedding-gold focus:outline-none bg-white text-sm">
+                    </div>
+
+                    <!-- Attendance Radio -->
+                    <div class="mb-4">
+                        <span class="block text-xs font-bold uppercase tracking-wider text-wedding-burgundy mb-2">Pengesahan Kehadiran</span>
+                        <div class="flex gap-4">
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-3 rounded-xl border border-wedding-rose/40 flex-1 justify-center">
+                                <input type="radio" name="attendance" value="Hadir" checked class="text-wedding-gold focus:ring-wedding-gold">
+                                <span class="text-xs font-bold text-wedding-dark">Hadir</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-3 rounded-xl border border-wedding-rose/40 flex-1 justify-center">
+                                <input type="radio" name="attendance" value="Tidak Hadir" class="text-wedding-gold focus:ring-wedding-gold">
+                                <span class="text-xs font-bold text-wedding-dark">Tidak Hadir</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Pax Dropdown -->
+                    <div id="pax-container" class="mb-4">
+                        <label for="rsvp-pax" class="block text-xs font-bold uppercase tracking-wider text-wedding-burgundy mb-2">Bilangan Kehadiran (Pax)</label>
+                        <select id="rsvp-pax" class="w-full px-4 py-3 rounded-xl border border-wedding-rose/60 focus:ring-2 focus:ring-wedding-gold focus:outline-none bg-white text-sm">
+                            <option value="1">1 Orang</option>
+                            <option value="2">2 Orang</option>
+                            <option value="3">3 Orang</option>
+                            <option value="4">4 Orang</option>
+                            <option value="5">5 Orang</option>
+                        </select>
+                    </div>
+
+                    <!-- Wishes/Ucapan Input -->
+                    <div class="mb-6">
+                        <label for="rsvp-wish" class="block text-xs font-bold uppercase tracking-wider text-wedding-burgundy mb-2">Ucapan & Doa</label>
+                        <textarea id="rsvp-wish" rows="3" placeholder="Tuliskan ucapan & doa restu anda..." 
+                                  class="w-full px-4 py-3 rounded-xl border border-wedding-rose/60 focus:ring-2 focus:ring-wedding-gold focus:outline-none bg-white text-sm"></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full bg-wedding-burgundy hover:bg-wedding-gold text-white font-bold py-4 rounded-xl shadow-lg transition duration-300 transform hover:scale-[1.02]">
+                        Hantar RSVP
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- GUESTBOOK / WISHES WALL -->
+        <section class="relative px-6 py-12 bg-wedding-pink/30 text-center border-t border-wedding-rose/30">
+            <div class="max-w-md mx-auto">
+                <div class="text-wedding-gold text-4xl mb-4"><i class="far fa-comments"></i></div>
+                <h3 class="font-serif text-2xl text-wedding-burgundy font-bold mb-2">Dinding Ucapan</h3>
+                <p class="text-xs text-gray-500 mb-8">Ucapan dan doa daripada ahli keluarga dan rakan taulan</p>
+
+                <!-- Wishes List -->
+                <div id="wishes-list" class="space-y-4 max-h-80 overflow-y-auto pr-2 text-left">
+                    <!-- Default Dummy wishes -->
+                    <div class="bg-white p-4 rounded-2xl border border-wedding-rose/40 shadow-sm">
+                        <p class="text-xs font-bold text-wedding-burgundy">Aizat & Fatin</p>
+                        <p class="text-[10px] text-gray-400 mb-2">Baru saja hantar</p>
+                        <p class="text-xs text-gray-600 italic">"Selamat pengantin baru Aina dan Danish! Semoga masjid yang dibina berkekalan hingga ke Jannah dan sentiasa diberkati Allah."</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-wedding-rose/40 shadow-sm">
+                        <p class="text-xs font-bold text-wedding-burgundy">Mak Su & Keluarga</p>
+                        <p class="text-[10px] text-gray-400 mb-2">1 jam yang lalu</p>
+                        <p class="text-xs text-gray-600 italic">"Alhamdulillah, gembira Mak Su melihat kamu berdua bersatu. Semoga berbahagia ke akhir hayat."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT & HUBUNGI SECTION -->
+        <section class="relative px-6 py-12 bg-white text-center border-t border-wedding-rose/30">
+            <div class="max-w-md mx-auto">
+                <div class="text-wedding-gold text-4xl mb-4"><i class="fas fa-phone-alt"></i></div>
+                <h3 class="font-serif text-2xl text-wedding-burgundy font-bold mb-2">Hubungi Kami</h3>
+                <p class="text-xs text-gray-500 mb-8">Jika anda mempunyai sebarang pertanyaan mengenai majlis</p>
+
+                <div class="space-y-4 max-w-xs mx-auto">
+                    <!-- Contact 1 -->
+                    <div class="flex items-center justify-between bg-wedding-pink/30 p-4 rounded-2xl border border-wedding-rose/40">
+                        <div class="text-left">
+                            <h4 class="font-bold text-xs text-wedding-burgundy">Aina (Pengantin Perempuan)</h4>
+                            <p class="text-xs text-gray-500">012-3456789</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <a href="tel:0123456789" class="bg-wedding-burgundy text-white w-8 h-8 rounded-full flex items-center justify-center text-xs shadow hover:bg-wedding-gold transition">
+                                <i class="fas fa-phone"></i>
+                            </a>
+                            <a href="https://wa.me/60123456789?text=Hai%20Aina,%20saya%20ingin%20bertanya%20tentang%20majlis%20perkahwinan..." target="_blank" class="bg-emerald-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs shadow hover:bg-emerald-600 transition">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Contact 2 -->
+                    <div class="flex items-center justify-between bg-wedding-pink/30 p-4 rounded-2xl border border-wedding-rose/40">
+                        <div class="text-left">
+                            <h4 class="font-bold text-xs text-wedding-burgundy">Danish (Pengantin Lelaki)</h4>
+                            <p class="text-xs text-gray-500">019-8765432</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <a href="tel:0198765432" class="bg-wedding-burgundy text-white w-8 h-8 rounded-full flex items-center justify-center text-xs shadow hover:bg-wedding-gold transition">
+                                <i class="fas fa-phone"></i>
+                            </a>
+                            <a href="https://wa.me/60198765432?text=Hai%20Danish,%20saya%20ingin%20bertanya%20tentang%20majlis%20perkahwinan..." target="_blank" class="bg-emerald-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs shadow hover:bg-emerald-600 transition">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER / OUTRO -->
+        <footer class="relative bg-wedding-burgundy text-white px-6 py-12 text-center">
+            <div class="max-w-md mx-auto">
+                <p class="font-cursive text-5xl text-wedding-gold-light mb-4">Aina & Danish</p>
+                <p class="text-xs tracking-widest uppercase mb-6 text-wedding-pink/80">TERIMA KASIH</p>
+                <div class="w-12 h-0.5 bg-wedding-gold-light/40 mx-auto mb-6"></div>
+                <p class="text-xs text-wedding-pink/60 leading-relaxed italic">
+                    "Semoga dengan kehadiran anda semua akan memeriahkan dan menyerikan lagi majlis perkahwinan kami."
+                </p>
+                <p class="text-[10px] text-wedding-pink/30 mt-12">&copy; 2026 Walimatul Urus. Hak Cipta Terpelihara.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- CUSTOM RSVP MODAL SUCCESS (No browser alert) -->
+    <div id="rsvp-modal" class="fixed inset-0 z-[10000] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-6 transition-all duration-300">
+        <div class="bg-white max-w-sm w-full p-6 rounded-3xl text-center border-2 border-wedding-gold shadow-2xl relative">
+            <div class="text-wedding-gold text-5xl mb-4"><i class="far fa-check-circle"></i></div>
+            <h4 class="font-serif text-lg font-bold text-wedding-burgundy mb-2">Terima Kasih!</h4>
+            <p id="modal-msg" class="text-xs text-gray-600 mb-6 leading-relaxed">Pengesahan kehadiran anda telah selamat didaftarkan.</p>
+            <button onclick="closeModal()" class="bg-wedding-burgundy hover:bg-wedding-gold text-white font-bold py-2.5 px-6 rounded-full text-xs shadow transition-all duration-300">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Start Invitation from Welcome Screen
+        function startInvitation() {
+            const overlay = document.getElementById('welcome-overlay');
+            const mainContent = document.getElementById('main-content');
+            const audio = document.getElementById('bg-music');
+            
+            // Fade out overlay
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+            
+            // Remove blur and low opacity from content
+            mainContent.classList.remove('opacity-30', 'blur-sm');
+            
+            // Attempt autoplay
+            audio.play().then(() => {
+                updateMusicIcon(true);
+            }).catch(error => {
+                console.log("Autoplay blocked, user interaction required.");
+                updateMusicIcon(false);
+            });
+            
+            // Auto scroll down slightly on open
+            setTimeout(() => {
+                document.getElementById('kandungan-kad').scrollIntoView({ behavior: 'smooth' });
+            }, 1200);
+        }
+
+        // Music Player Logic
+        const musicBtn = document.getElementById('music-btn');
+        const musicIcon = document.getElementById('music-icon');
+        const bgMusic = document.getElementById('bg-music');
+
+        function updateMusicIcon(isPlaying) {
+            if (isPlaying) {
+                musicIcon.className = 'fas fa-pause';
+                musicBtn.classList.add('animate-spin-slow');
+            } else {
+                musicIcon.className = 'fas fa-music';
+                musicBtn.classList.remove('animate-spin-slow');
+            }
+        }
+
+        musicBtn.addEventListener('click', () => {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                updateMusicIcon(true);
+            } else {
+                bgMusic.pause();
+                updateMusicIcon(false);
+            }
+        });
+
+        // Toggle Pax dropdown based on attendance selection
+        const attendanceRadios = document.querySelectorAll('input[name="attendance"]');
+        const paxContainer = document.getElementById('pax-container');
+        
+        attendanceRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'Hadir') {
+                    paxContainer.style.display = 'block';
+                } else {
+                    paxContainer.style.display = 'none';
+                }
+            });
+        });
+
+        // RSVP Form Submission Handling
+        const rsvpForm = document.getElementById('rsvp-form');
+        const rsvpModal = document.getElementById('rsvp-modal');
+        const wishesList = document.getElementById('wishes-list');
+
+        rsvpForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('rsvp-name').value;
+            const attendance = document.querySelector('input[name="attendance"]:checked').value;
+            const pax = document.getElementById('rsvp-pax').value;
+            const wish = document.getElementById('rsvp-wish').value;
+
+            // Simple validation
+            if (!name) return;
+
+            // If attendee leaves a wish, dynamically prepended to Wishes Wall
+            if (wish.trim() !== '') {
+                const newWishCard = document.createElement('div');
+                newWishCard.className = "bg-white p-4 rounded-2xl border border-wedding-rose/40 shadow-sm transition-all duration-500 transform translate-y-2 opacity-0";
+                newWishCard.innerHTML = `
+                    <p class="text-xs font-bold text-wedding-burgundy">${escapeHTML(name)}</p>
+                    <p class="text-[10px] text-gray-400 mb-2">Baru sahaja dihantar</p>
+                    <p class="text-xs text-gray-600 italic">"${escapeHTML(wish)}"</p>
+                `;
+                wishesList.insertBefore(newWishCard, wishesList.firstChild);
+                
+                // Triggers slide-in and fade-in animation
+                setTimeout(() => {
+                    newWishCard.classList.remove('translate-y-2', 'opacity-0');
+                }, 50);
+            }
+
+            // Customize and show Modal Alert
+            const modalMsg = document.getElementById('modal-msg');
+            if (attendance === 'Hadir') {
+                modalMsg.innerText = `Terima kasih ${name}! Pengesahan kehadiran sebanyak (${pax} Pax) telah direkodkan. Kami tidak sabar menunggu ketibaan anda pada 12 Disember 2026.`;
+            } else {
+                modalMsg.innerText = `Terima kasih atas maklum balas anda, ${name}. Kami menghargai doa dan ingatan ikhlas anda.`;
+            }
+            
+            rsvpModal.style.display = 'flex';
+            
+            // Reset form fields
+            rsvpForm.reset();
+            paxContainer.style.display = 'block';
+        });
+
+        function closeModal() {
+            rsvpModal.style.display = 'none';
+        }
+
+        // Helper to escape HTML tags
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+
+        // Countdown Timer Logic
+        const weddingDate = new Date('Dec 12, 2026 11:00:00').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+
+            if (distance < 0) {
+                document.getElementById('countdown-container').innerHTML = "<p class='font-bold text-wedding-burgundy text-sm'>Majlis Sedang Berlangsung / Telah Selesai</p>";
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').innerText = String(days).padStart(2, '0');
+            document.getElementById('hours').innerText = String(hours).padStart(2, '0');
+            document.getElementById('minutes').innerText = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').innerText = String(seconds).padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown(); // Call immediately on load
+
+        // --- PETALS CANVAS ANIMATION ENGINE ---
+        const canvas = document.getElementById('petal-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const numPetals = 25;
+        const petalsArray = [];
+
+        class Petal {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height - height;
+                this.size = Math.random() * 8 + 5;
+                this.speedX = Math.random() * 1.5 - 0.5;
+                this.speedY = Math.random() * 1 + 0.5;
+                this.opacity = Math.random() * 0.5 + 0.3;
+                this.rotation = Math.random() * 360;
+                this.spinSpeed = Math.random() * 2 - 1;
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX + Math.sin(this.y / 30) * 0.5; // gentle wave motion
+                this.rotation += this.spinSpeed;
+
+                if (this.y > height) {
+                    this.y = -20;
+                    this.x = Math.random() * width;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.fillStyle = `rgba(230, 197, 197, ${this.opacity})`; // Soft Rose Color
+                
+                // Draw delicate ellipse/petal shape
+                ctx.beginPath();
+                ctx.ellipse(0, 0, this.size, this.size / 2, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Add a small highlighted touch inside the petal
+                ctx.fillStyle = `rgba(255, 240, 245, ${this.opacity + 0.2})`;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, this.size / 2, this.size / 4, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                ctx.restore();
+            }
+        }
+
+        // Initialize Petals
+        for (let i = 0; i < numPetals; i++) {
+            petalsArray.push(new Petal());
+        }
+
+        function animatePetals() {
+            ctx.clearRect(0, 0, width, height);
+            petalsArray.forEach(petal => {
+                petal.update();
+                petal.draw();
+            });
+            requestAnimationFrame(animatePetals);
+        }
+
+        window.onload = function() {
+            animatePetals();
+        }
+    </script>
+</body>
+</html>
+
+```
